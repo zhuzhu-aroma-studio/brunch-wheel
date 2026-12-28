@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>今天你要吃蝦米？</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f2f7f1;
+        --bg-soft: #e6efe4;
+        --card: #ffffff;
+        --ink: #1d2b22;
+        --ink-soft: #4c5d52;
+        --line: #cfddd0;
+        --accent: #e4572e;
+        --accent-deep: #c7431f;
+        --accent-soft: #fdeee7;
+        --teal: #1f6f5b;
+        --gold: #b97f16;
+        --shadow: 0 10px 30px rgba(29, 43, 34, .12);
+        --wheel-ring: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101713;
+          --bg-soft: #182019;
+          --card: #1c2620;
+          --ink: #eef4ee;
+          --ink-soft: #a9bbae;
+          --line: #33443a;
+          --accent: #ff7a4d;
+          --accent-deep: #ff8f66;
+          --accent-soft: #3a241c;
+          --teal: #5ec2a5;
+          --gold: #e5b95c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+          --wheel-ring: #243128;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(560px 300px at 110% -60px, rgba(228, 87, 46, .14), transparent 60%),
+          radial-gradient(520px 320px at -120px 30%, rgba(31, 111, 91, .12), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 40px; }
+
+      header { text-align: center; margin-bottom: 8px; }
+      .shrimp-mark { display: block; margin: 0 auto 6px; }
+      h1 {
+        font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+        font-weight: 900;
+        font-size: clamp(2rem, 8.5vw, 3rem);
+        line-height: 1.2;
+        margin: 0 0 8px;
+        letter-spacing: .02em;
+      }
+      h1 .qm { color: var(--accent); }
+      .sub { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+      .chip {
+        font-size: .85rem; font-weight: 700; color: var(--teal);
+        border: 1.5px solid var(--teal); border-radius: 999px; padding: 4px 12px;
+        background: transparent;
+      }
+      .chip.hot { color: var(--accent-deep); border-color: var(--accent); background: var(--accent-soft); }
+
+      /* ---------- Wheel ---------- */
+      .wheel-zone { position: relative; width: min(88vw, 430px); margin: 26px auto 0; }
+      .pointer {
+        position: absolute; left: 50%; top: -14px; transform: translateX(-50%);
+        z-index: 3; width: 0; height: 0;
+        border-left: 16px solid transparent; border-right: 16px solid transparent;
+        border-top: 26px solid var(--accent);
+        filter: drop-shadow(0 3px 3px rgba(0,0,0,.25));
+      }
+      .wheel-frame {
+        border-radius: 50%;
+        padding: 10px;
+        background: var(--wheel-ring);
+        box-shadow: var(--shadow), inset 0 0 0 2px var(--line);
+      }
+      svg.wheel { display: block; width: 100%; height: auto; }
+      #rotor { transition: transform 5.2s cubic-bezier(.12, .72, .06, 1); will-change: transform; }
+      .seg-label { font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif; font-weight: 700; pointer-events: none; }
+      .hub-btn {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+        z-index: 2; width: 92px; height: 92px; border-radius: 50%;
+        border: 4px solid var(--wheel-ring);
+        background: var(--accent); color: #fff;
+        font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+        font-size: 1.05rem; font-weight: 900; line-height: 1.25;
+        cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.28);
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        padding: 8px;
+      }
+      .hub-btn:active { transform: translate(-50%, -50%) scale(.96); }
+      .hub-btn:disabled { opacity: .75; cursor: wait; }
+      .hub-btn:focus-visible, .btn:focus-visible, a.map-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+      .spin-row { text-align: center; margin-top: 22px; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        font-family: inherit; font-weight: 700; border-radius: 999px;
+        min-height: 48px; padding: 12px 28px; font-size: 1.05rem;
+      }
+      .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 8px 20px rgba(228, 87, 46, .35); }
+      .btn-primary:active { transform: scale(.97); }
+      .btn-primary:disabled { opacity: .6; cursor: wait; box-shadow: none; }
+      .btn-ghost { background: transparent; color: var(--teal); border: 1.5px solid var(--teal); }
+      .hint { color: var(--ink-soft); font-size: .9rem; margin: 10px 0 0; }
+
+      /* ---------- Result ---------- */
+      .result {
+        margin-top: 26px; background: var(--card); border: 1.5px solid var(--line);
+        border-radius: 20px; padding: 22px 20px; box-shadow: var(--shadow);
+        position: relative; overflow: hidden;
+      }
+      .result::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--accent); }
+      .result .kicker { font-size: .82rem; font-weight: 700; letter-spacing: .12em; color: var(--accent-deep); margin: 0 0 4px; }
+      .result h2 { font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif; font-size: 1.55rem; font-weight: 900; margin: 0 0 8px; line-height: 1.3; }
+      .result .empty { color: var(--ink-soft); margin: 0; font-size: 1.02rem; }
+      .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 0 0 8px; font-size: .98rem; }
+      .stars { color: var(--gold); font-weight: 700; white-space: nowrap; }
+      .addr { color: var(--ink-soft); }
+      .price { font-weight: 700; color: var(--teal); white-space: nowrap; }
+      .highlight { margin: 6px 0 0; font-size: 1rem; }
+      .highlight::before { content: "亮點｜"; font-weight: 700; color: var(--teal); }
+      .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .result-actions .btn { min-height: 46px; padding: 10px 22px; font-size: 1rem; text-decoration: none; display: inline-flex; align-items: center; }
+      .history { margin-top: 14px; font-size: .88rem; color: var(--ink-soft); }
+      .history span {
+        display: inline-block; background: var(--bg-soft); border-radius: 999px;
+        padding: 2px 10px; margin: 2px 4px 2px 0; color: var(--ink); font-weight: 500;
+      }
+      [hidden] { display: none !important; }
+
+      /* ---------- List ---------- */
+      .list-head { margin: 38px 0 6px; }
+      .list-head h2 { font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif; font-size: 1.4rem; font-weight: 900; margin: 0; }
+      .list-head p { margin: 4px 0 0; color: var(--ink-soft); font-size: .95rem; }
+      ol.shops { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+      .shop {
+        display: flex; gap: 14px; align-items: flex-start;
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px;
+      }
+      .shop .no {
+        flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Zen Maru Gothic", sans-serif; font-weight: 900; color: #fff; font-size: .95rem;
+        margin-top: 2px;
+      }
+      .shop h3 { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+      .shop .line1 { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+      .shop .line2 { margin: 2px 0 0; color: var(--ink-soft); font-size: .9rem; }
+      .shop .line3 { margin: 2px 0 0; font-size: .92rem; }
+      footer { margin-top: 30px; text-align: center; color: var(--ink-soft); font-size: .85rem; }
+
+      .confetti-bit { position: fixed; z-index: 50; border-radius: 3px; pointer-events: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #rotor { transition-duration: .6s; }
+        .hub-btn:active, .btn-primary:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <svg class="shrimp-mark" width="54" height="40" viewBox="0 0 54 40" aria-hidden="true">
+          <path d="M47 6c-3 1-5 3-6 6C36 4 27 0 18 2 8 4 2 13 3 22c1 8 7 14 15 15 3 .4 6 0 9-1l-3-5c-6 1-12-3-13-9-1-7 4-13 11-14 6-1 12 2 15 7l4-3c2-1 4-1 6 0V6z" fill="#e4572e"/>
+          <circle cx="17" cy="14" r="2.2" fill="#fff"/>
+          <path d="M44 4c3-2 6-2 8-1M42 8c3-1 6 0 7 1" stroke="#e4572e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <h1>今天你要吃蝦米<span class="qm">？</span></h1>
+        <p class="sub">選擇困難就交給轉盤——台中西區早午餐，只收高 CP、環境好的。</p>
+        <div class="chips" aria-label="篩選條件">
+          <span class="chip hot">CP 值高</span>
+          <span class="chip">環境質感好</span>
+          <span class="chip">台中市西區</span>
+          <span class="chip">共 10 家</span>
+        </div>
+      </header>
+
+      <main>
+        <div class="wheel-zone">
+          <div class="pointer" aria-hidden="true"></div>
+          <div class="wheel-frame">
+            <svg class="wheel" id="wheelSvg" viewBox="0 0 400 400" role="img" aria-label="早午餐隨機轉盤，共十格"></svg>
+          </div>
+          <button class="hub-btn" id="hubBtn" type="button">轉<br />一下</button>
+        </div>
+
+        <div class="spin-row">
+          <button class="btn btn-primary" id="spinBtn" type="button">幫我決定今天吃哪家</button>
+          <p class="hint">按轉盤中心或這顆按鈕都可以，轉到哪家吃哪家，不准耍賴。</p>
+        </div>
+
+        <section class="result" id="resultCard" aria-live="polite">
+          <p class="kicker" id="resultKicker">今日午餐命運</p>
+          <h2 id="resultName">還在糾結嗎？</h2>
+          <p class="empty" id="resultEmpty">轉一次，答案就出來了。十家都是價位合理、環境舒服的名單，抽到哪家都不雷。</p>
+          <div id="resultBody" hidden>
+            <p class="meta">
+              <span class="stars" id="resultRating"></span>
+              <span class="price" id="resultPrice"></span>
+              <span class="addr" id="resultAddr"></span>
+            </p>
+            <p class="highlight" id="resultHighlight"></p>
+            <div class="result-actions">
+              <button class="btn btn-primary" id="againBtn" type="button">再轉一次</button>
+              <a class="btn btn-ghost" id="mapLink" href="#" target="_blank" rel="noopener">在地圖上看</a>
+            </div>
+          </div>
+          <div class="history" id="history" hidden>這輪抽過：</div>
+        </section>
+
+        <div class="list-head">
+          <h2>入選名單</h2>
+          <p>依「價位合理 × 環境質感」挑選；評分整理自 Google 與美食平台查詢，價位為約略均消／主餐帶，以店家最新菜單為準。</p>
+        </div>
+        <ol class="shops" id="shopList"></ol>
+      </main>
+
+      <footer>
+        <p>評分與價位為 2026 年 12 月查詢整理，營業時間與菜單可能變動，出發前建議再看一次店家公告。</p>
+      </footer>
+    </div>
+
+    <script>
+      var SHOPS = [
+        { name: "田樂公正小巷店", short: "田樂", addr: "台中市西區公正路128號", rating: 4.5, price: "均消約 NT$350", highlight: "老宅日雜風小巷店，漢堡與早午餐盤份量實在，這個價位在西區很難挑剔。", color: "#e4572e", text: "#ffffff" },
+        { name: "旭暮 mu café", short: "旭暮", addr: "台中市西區民生北路126號 B1", rating: 4.4, price: "主餐 NT$345–370", highlight: "藏在旅店地下一樓的咖啡空間，安靜有質感，主餐定價老實、擺盤不馬虎。", color: "#1f6f5b", text: "#ffffff" },
+        { name: "hecho 做咖啡", short: "hecho 做咖啡", addr: "台中市西區美村路一段149巷12號", rating: 4.4, price: "NT$300–500", highlight: "草悟道老字號，巷子裡的老宅庭院氣氛，義大利麵與早午餐盤都是穩紮穩打。", color: "#2e7d6b", text: "#ffffff" },
+        { name: "目覺咖啡 三店", short: "目覺咖啡", addr: "台中市西區精誠七街1號", rating: 4.3, price: "價位以店內菜單為準", highlight: "自家手作麵包是靈魂，精誠商圈的文青老店，適合慢慢吃一頓有儀式感的早餐。", color: "#f4a261", text: "#40200a" },
+        { name: "GO HOME 食研室", short: "GO HOME", addr: "台中市西區梅川東路二段33號", rating: 4.6, price: "NT$300–500", highlight: "花牆配落地窗，河畔旁的光線很好；餐盤豐盛，約會、聚餐都體面不傷荷包。", color: "#e9c46a", text: "#3a2c05" },
+        { name: "Smoker 煙燻", short: "Smoker 煙燻", addr: "台中市西區模範街1巷13號", rating: 4.1, price: "NT$200–400", highlight: "模範街巷子裡的餐酒館氛圍，白天吃早午餐、價位是十家裡最輕鬆的一檔。", color: "#bc6c25", text: "#ffffff" },
+        { name: "TOASTERiA CAFE 吐司利亞（PARK2店）", short: "吐司利亞", addr: "台中市西區英才路534號 B1（PARK2）", rating: 4.7, price: "NT$400–600", highlight: "地中海料理代表，PARK2 的質感空間配大份量拼盤，十家裡價位最高、滿足感也最高。", color: "#d1603d", text: "#ffffff" },
+        { name: "堅果小巷 Heynuts Alley Cafe", short: "堅果小巷", addr: "台中市西區大仁街33號", rating: 4.0, price: "主餐約 NT$260–320", highlight: "老宅改建的玻璃屋，陽光灑進來就是天然濾鏡，堅果系餐點與環境一起加分。", color: "#588157", text: "#ffffff" },
+        { name: "AOZA 熬咋", short: "AOZA 熬咋", addr: "台中市西區中興街81號", rating: 4.6, price: "主餐 NT$300–380", highlight: "勤美商圈工業風人氣店，紙包料理與法式吐司是招牌，澎湃拼盤吃完很滿足。", color: "#f2b544", text: "#3a2a05" },
+        { name: "Mirror Room", short: "Mirror Room", addr: "台中市西區大墩十二街22號", rating: 4.8, price: "主餐 NT$290–320", highlight: "澳式早午餐，明亮淨白的空間配自家酸種麵包與手沖咖啡，質感店裡少見的親切價。", color: "#7fb069", text: "#12240f" }
+      ];
+
+      var CX = 200, CY = 200, R = 196, N = SHOPS.length, SEG = 360 / N;
+
+      function polar(cx, cy, r, degFromTop) {
+        var rad = (degFromTop - 90) * Math.PI / 180;
+        return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+      }
+      function segPath(i) {
+        var a0 = i * SEG, a1 = a0 + SEG;
+        var p0 = polar(CX, CY, R, a0), p1 = polar(CX, CY, R, a1);
+        return "M " + CX + " " + CY + " L " + p0[0].toFixed(2) + " " + p0[1].toFixed(2) +
+               " A " + R + " " + R + " 0 0 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2) + " Z";
+      }
+
+      var svg = document.getElementById("wheelSvg");
+      var NS = "http://www.w3.org/2000/svg";
+      var rotor = document.createElementNS(NS, "g");
+      rotor.setAttribute("id", "rotor");
+      svg.appendChild(rotor);
+
+      SHOPS.forEach(function (s, i) {
+        var path = document.createElementNS(NS, "path");
+        path.setAttribute("d", segPath(i));
+        path.setAttribute("fill", s.color);
+        path.setAttribute("stroke", "rgba(255,255,255,.65)");
+        path.setAttribute("stroke-width", "2");
+        rotor.appendChild(path);
+
+        var mid = i * SEG + SEG / 2;
+        var g = document.createElementNS(NS, "g");
+        g.setAttribute("transform", "rotate(" + mid + " " + CX + " " + CY + ")");
+        var t = document.createElementNS(NS, "text");
+        t.setAttribute("x", CX);
+        t.setAttribute("y", CY - 118);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("class", "seg-label");
+        t.setAttribute("fill", s.text);
+        t.setAttribute("font-size", s.short.length > 7 ? "14" : "16");
+        t.textContent = s.short;
+        g.appendChild(t);
+        rotor.appendChild(g);
+
+        var dotP = polar(CX, CY, R - 14, mid);
+        var dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("cx", dotP[0]); dot.setAttribute("cy", dotP[1]); dot.setAttribute("r", "3.5");
+        dot.setAttribute("fill", "rgba(255,255,255,.85)");
+        rotor.appendChild(dot);
+      });
+      var ring = document.createElementNS(NS, "circle");
+      ring.setAttribute("cx", CX); ring.setAttribute("cy", CY); ring.setAttribute("r", R - 1);
+      ring.setAttribute("fill", "none"); ring.setAttribute("stroke", "rgba(0,0,0,.12)"); ring.setAttribute("stroke-width", "2");
+      svg.appendChild(ring);
+      var hubRing = document.createElementNS(NS, "circle");
+      hubRing.setAttribute("cx", CX); hubRing.setAttribute("cy", CY); hubRing.setAttribute("r", 52);
+      hubRing.setAttribute("fill", "rgba(0,0,0,.10)");
+      svg.appendChild(hubRing);
+
+      /* ---------- List ---------- */
+      var list = document.getElementById("shopList");
+      SHOPS.forEach(function (s, i) {
+        var li = document.createElement("li");
+        li.className = "shop";
+        var stars = "★ " + s.rating.toFixed(1);
+        li.innerHTML =
+          '<div class="no" style="background:' + s.color + '">' + (i + 1) + "</div>" +
+          "<div>" +
+            '<div class="line1"><h3></h3><span class="stars">' + stars + '</span><span class="price"></span></div>' +
+            '<p class="line2"></p>' +
+            '<p class="line3"></p>' +
+          "</div>";
+        li.querySelector("h3").textContent = s.name;
+        li.querySelector(".price").textContent = s.price;
+        li.querySelector(".line2").textContent = s.addr;
+        li.querySelector(".line3").textContent = s.highlight;
+        list.appendChild(li);
+      });
+
+      /* ---------- Spin ---------- */
+      var spinBtn = document.getElementById("spinBtn");
+      var hubBtn = document.getElementById("hubBtn");
+      var againBtn = document.getElementById("againBtn");
+      var resultName = document.getElementById("resultName");
+      var resultEmpty = document.getElementById("resultEmpty");
+      var resultBody = document.getElementById("resultBody");
+      var resultRating = document.getElementById("resultRating");
+      var resultPrice = document.getElementById("resultPrice");
+      var resultAddr = document.getElementById("resultAddr");
+      var resultHighlight = document.getElementById("resultHighlight");
+      var resultKicker = document.getElementById("resultKicker");
+      var mapLink = document.getElementById("mapLink");
+      var historyEl = document.getElementById("history");
+
+      var rotation = 0, spinning = false, picked = [];
+
+      function setBusy(b) {
+        spinning = b;
+        spinBtn.disabled = b; hubBtn.disabled = b; againBtn.disabled = b;
+        spinBtn.textContent = b ? "轉盤轉動中…" : "幫我決定今天吃哪家";
+        hubBtn.innerHTML = b ? "轉<br />動中" : "轉<br />一下";
+      }
+
+      function confetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var colors = SHOPS.map(function (s) { return s.color; });
+        for (var i = 0; i < 26; i++) {
+          var bit = document.createElement("div");
+          bit.className = "confetti-bit";
+          var size = 6 + Math.random() * 7;
+          bit.style.width = size + "px";
+          bit.style.height = size * (0.4 + Math.random() * 0.6) + "px";
+          bit.style.background = colors[i % colors.length];
+          bit.style.left = (50 + (Math.random() - 0.5) * 30) + "vw";
+          bit.style.top = "34vh";
+          document.body.appendChild(bit);
+          var dx = (Math.random() - 0.5) * 320;
+          var dy = 180 + Math.random() * 320;
+          var rot = (Math.random() - 0.5) * 720;
+          var anim = bit.animate([
+            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg)", opacity: 0 }
+          ], { duration: 1100 + Math.random() * 700, easing: "cubic-bezier(.2,.7,.3,1)" });
+          (function (el, a) { a.onfinish = function () { el.remove(); }; })(bit, anim);
+        }
+      }
+
+      function showResult(idx) {
+        var s = SHOPS[idx];
+        resultKicker.textContent = "就決定是你了";
+        resultName.textContent = s.name;
+        resultEmpty.hidden = true;
+        resultBody.hidden = false;
+        resultRating.textContent = "★ " + s.rating.toFixed(1) + " 分";
+        resultPrice.textContent = s.price;
+        resultAddr.textContent = s.addr;
+        resultHighlight.textContent = s.highlight;
+        mapLink.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name + " " + s.addr);
+        picked.push(s.short);
+        historyEl.hidden = false;
+        historyEl.innerHTML = "這輪抽過：" + picked.map(function (p) { return "<span></span>"; }).join("");
+        var spans = historyEl.querySelectorAll("span");
+        picked.forEach(function (p, i) { spans[i].textContent = p; });
+        confetti();
+        document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function spin() {
+        if (spinning) return;
+        setBusy(true);
+        var idx = Math.floor(Math.random() * N);
+        var mid = idx * SEG + SEG / 2;
+        var currentMod = ((rotation % 360) + 360) % 360;
+        var targetMod = ((360 - mid) % 360 + 360) % 360;
+        var delta = (targetMod - currentMod + 360) % 360;
+        rotation += 360 * 5 + delta;
+        rotor.style.transform = "rotate(" + rotation + "deg)";
+        rotor.style.transformOrigin = "200px 200px";
+        var done = false;
+        function finish() { if (done) return; done = true; setBusy(false); showResult(idx); }
+        rotor.addEventListener("transitionend", finish, { once: true });
+        setTimeout(finish, 5800);
+      }
+
+      spinBtn.addEventListener("click", spin);
+      hubBtn.addEventListener("click", spin);
+      againBtn.addEventListener("click", spin);
+    </script>
+  </body>
+</html>
