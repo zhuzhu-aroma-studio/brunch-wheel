@@ -1,0 +1,26 @@
+{
+  "name": "今天你要吃蝦米？",
+  "short_name": "吃蝦米",
+  "description": "台中西區早午餐隨機轉盤，幫你決定今天吃哪家。",
+  "lang": "zh-Hant",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f7f1",
+  "theme_color": "#e4572e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
